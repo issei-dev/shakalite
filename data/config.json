@@ -1,0 +1,11 @@
+{
+  "autoRenew": {
+    "enabled": true,
+    "daysBefore": 30,
+    "budgetLimit": 100000,
+    "budgetUsed": 15000,
+    "currency": "JPY"
+  },
+  "env": "test",
+  "repo": ""
+}

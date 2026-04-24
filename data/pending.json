@@ -1,0 +1,14 @@
+{
+  "orders": [
+    {
+      "orderId": "CEDX26042300009999",
+      "fqdn": "shop.example.com",
+      "dnsTxt": "globalsign-domain-verification=YlhVOpMzmFGzcAzKqDNxxqKGylnWsj_Ioc1Cqq-nTs",
+      "verificationFqdns": [
+        "shop.example.com",
+        "example.com"
+      ],
+      "createdAt": "2026-04-23T10:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis — Certificate Management Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header id="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">&#x2726;</span>
+        <h1>Aegis</h1>
+        <span class="brand-sub">Certificate Management Panel</span>
+      </div>
+      <div class="header-status">
+        <span id="budget-badge" class="badge badge-ok">予算残: —</span>
+        <span id="alert-badge" class="badge badge-hidden">⚠ 0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== NAV ===== -->
+  <nav id="app-nav">
+    <ul>
+      <li><a href="#" class="nav-link active" data-tab="dashboard">&#x2302; ダッシュボード</a></li>
+      <li><a href="#" class="nav-link" data-tab="request">&#x270E; 新規リクエスト</a></li>
+      <li><a href="#" class="nav-link" data-tab="verify">&#x2713; 認証実行</a></li>
+      <li><a href="#" class="nav-link" data-tab="certificates">&#x2B07; 証明書取得</a></li>
+      <li><a href="#" class="nav-link" data-tab="autorenew">&#x21BB; 自動更新</a></li>
+      <li><a href="#" class="nav-link" data-tab="settings">&#x2699; 設定</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== MAIN ===== -->
+  <main id="app-main">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-content active">
+      <h2 class="section-title">ダッシュボード</h2>
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpi-total">—</div>
+          <div class="kpi-label">証明書総数</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpi-active">—</div>
+          <div class="kpi-label">有効</div>
+        </div>
+        <div class="kpi-card kpi-warn">
+          <div class="kpi-value" id="kpi-expiring">—</div>
+          <div class="kpi-label">期限切れ間近</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value" id="kpi-budget">—</div>
+          <div class="kpi-label">予算残額</div>
+        </div>
+      </div>
+      <h3 class="sub-title">証明書一覧</h3>
+      <div class="table-wrap">
+        <table id="cert-table">
+          <thead>
+            <tr>
+              <th>OrderID</th>
+              <th>ドメイン</th>
+              <th>種別</th>
+              <th>ステータス</th>
+              <th>有効期限</th>
+              <th>残日数</th>
+            </tr>
+          </thead>
+          <tbody id="cert-table-body">
+            <tr><td colspan="6" class="empty-msg">データを読み込み中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REQUEST -->
+    <section id="tab-request" class="tab-content">
+      <h2 class="section-title">新規証明書リクエスト</h2>
+      <form id="request-form" class="form-panel">
+        <div class="form-group">
+          <label for="req-csr">CSR（PEM形式）</label>
+          <textarea id="req-csr" rows="10" placeholder="-----BEGIN CERTIFICATE REQUEST-----&#10;...&#10;-----END CERTIFICATE REQUEST-----" required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="req-product">ProductCode</label>
+            <select id="req-product">
+              <option value="DV_HIGH_DNS_SHA2">DomainSSL (DNS認証)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="req-orderkind">OrderKind</label>
+            <select id="req-orderkind">
+              <option value="new">New</option>
+              <option value="renewal">Renewal</option>
+              <option value="transfer">Transfer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="req-months">有効期間（月）</label>
+            <select id="req-months">
+              <option value="6">6ヶ月（最大199日）</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="req-firstname">担当者 姓</label>
+            <input type="text" id="req-firstname" required>
+          </div>
+          <div class="form-group">
+            <label for="req-lastname">担当者 名</label>
+            <input type="text" id="req-lastname" required>
+          </div>
+          <div class="form-group">
+            <label for="req-phone">電話番号</label>
+            <input type="text" id="req-phone" required>
+          </div>
+          <div class="form-group">
+            <label for="req-email">メールアドレス</label>
+            <input type="email" id="req-email" required>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="btn-decode-csr" class="btn btn-secondary">CSR デコード確認</button>
+          <button type="submit" class="btn btn-primary">注文リクエスト送信</button>
+        </div>
+      </form>
+      <div id="decode-result" class="result-panel hidden">
+        <h3>CSR デコード結果</h3>
+        <pre id="decode-output"></pre>
+      </div>
+      <div id="order-result" class="result-panel hidden">
+        <h3>注文結果</h3>
+        <div id="order-output"></div>
+      </div>
+    </section>
+
+    <!-- VERIFY -->
+    <section id="tab-verify" class="tab-content">
+      <h2 class="section-title">DNS TXT 認証実行</h2>
+      <p class="section-desc">注文済み・未認証の証明書について、DNS TXTレコードを設定後に認証を実行します。</p>
+      <div class="table-wrap">
+        <table id="verify-table">
+          <thead>
+            <tr>
+              <th>OrderID</th>
+              <th>ドメイン</th>
+              <th>DNS TXT 値</th>
+              <th>認証先FQDN</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="verify-table-body">
+            <tr><td colspan="5" class="empty-msg">未認証の注文はありません</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CERTIFICATES -->
+    <section id="tab-certificates" class="tab-content">
+      <h2 class="section-title">発行済み証明書</h2>
+      <div class="table-wrap">
+        <table id="issued-table">
+          <thead>
+            <tr>
+              <th>OrderID</th>
+              <th>ドメイン</th>
+              <th>発行日</th>
+              <th>有効期限</th>
+              <th>シリアル番号</th>
+              <th>ダウンロード</th>
+            </tr>
+          </thead>
+          <tbody id="issued-table-body">
+            <tr><td colspan="6" class="empty-msg">発行済み証明書はありません</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AUTO RENEW -->
+    <section id="tab-autorenew" class="tab-content">
+      <h2 class="section-title">自動更新設定</h2>
+      <div class="form-panel">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ar-days">更新抽出タイミング（有効期限の何日前）</label>
+            <select id="ar-days">
+              <option value="7">7日前</option>
+              <option value="10">10日前</option>
+              <option value="14">14日前</option>
+              <option value="21">21日前</option>
+              <option value="30" selected>30日前</option>
+              <option value="45">45日前</option>
+              <option value="60">60日前</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ar-budget">月間予算上限（通貨単位）</label>
+            <input type="number" id="ar-budget" value="100000" min="0" step="1000">
+          </div>
+          <div class="form-group">
+            <label for="ar-currency">通貨</label>
+            <select id="ar-currency">
+              <option value="JPY" selected>JPY</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="ar-enabled" checked>
+            自動更新を有効にする
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="btn-save-ar" class="btn btn-primary">設定を保存</button>
+          <button type="button" id="btn-reset-budget" class="btn btn-danger">予算カウンタをリセット</button>
+        </div>
+      </div>
+
+      <h3 class="sub-title">予算状況</h3>
+      <div class="budget-bar-wrap">
+        <div class="budget-bar">
+          <div class="budget-bar-fill" id="budget-bar-fill" style="width:0%"></div>
+        </div>
+        <div class="budget-text">
+          <span>使用済: <strong id="budget-used">0</strong></span>
+          <span>上限: <strong id="budget-limit">100,000</strong></span>
+        </div>
+      </div>
+
+      <div id="budget-warning" class="alert alert-danger hidden">
+        ⚠ 予算上限に到達しました。自動更新は停止されています。手動で予算をリセットしてください。
+      </div>
+
+      <h3 class="sub-title">自動更新ログ</h3>
+      <div class="table-wrap">
+        <table id="log-table">
+          <thead>
+            <tr>
+              <th>日時</th>
+              <th>OrderID</th>
+              <th>ドメイン</th>
+              <th>アクション</th>
+              <th>結果</th>
+              <th>金額</th>
+            </tr>
+          </thead>
+          <tbody id="log-table-body">
+            <tr><td colspan="6" class="empty-msg">ログはありません</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab-content">
+      <h2 class="section-title">設定</h2>
+      <div class="form-panel">
+        <div class="form-group">
+          <label for="set-env">API 環境</label>
+          <select id="set-env">
+            <option value="test">テスト環境</option>
+            <option value="prod">本番環境</option>
+          </select>
+          <small class="form-hint">※ API認証情報はGitHub Secretsで管理されます。ブラウザには保存されません。</small>
+        </div>
+        <div class="form-group">
+          <label for="set-repo">GitHub リポジトリ（owner/repo）</label>
+          <input type="text" id="set-repo" placeholder="username/aegis-panel">
+        </div>
+        <div class="form-group">
+          <label for="set-pat">GitHub PAT（Workflow Dispatch用）</label>
+          <input type="password" id="set-pat" placeholder="ghp_xxxxxxxxxxxx">
+          <small class="form-hint">※ ブラウザの localStorage に保存されます。</small>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="btn-save-settings" class="btn btn-primary">設定を保存</button>
+          <button type="button" id="btn-test-connection" class="btn btn-secondary">接続テスト</button>
+        </div>
+      </div>
+
+      <h3 class="sub-title">API エンドポイント情報</h3>
+      <div class="info-box">
+        <table class="info-table">
+          <tr><th>環境</th><th>SSL Functions</th><th>Query Functions</th></tr>
+          <tr>
+            <td>PROD</td>
+            <td><code>system.globalsign.com/kb/ws/v1/ServerSSLService</code></td>
+            <td><code>system.globalsign.com/kb/ws/v1/GASService</code></td>
+          </tr>
+          <tr>
+            <td>TEST</td>
+            <td><code>test-gcc.globalsign.com/kb/ws/v1/ServerSSLService</code></td>
+            <td><code>test-gcc.globalsign.com/kb/ws/v1/GASService</code></td>
+          </tr>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast-container"></div>
+
+  <!-- ===== MODAL ===== -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-box">
+      <div id="modal-header"><h3 id="modal-title"></h3><button id="modal-close">&times;</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer id="app-footer">
+    <p>Aegis Certificate Management Panel — Powered by GlobalSign SOAP API v4.13</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

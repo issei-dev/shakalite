@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "timestamp": "2026-04-20T03:00:00Z",
+      "orderId": "CEDX26040100001234",
+      "fqdn": "www.example.com",
+      "action": "auto-renew-check",
+      "result": "success",
+      "price": "15000 JPY"
+    }
+  ]
+}
